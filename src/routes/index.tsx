@@ -23,26 +23,29 @@ import {
   Tv,
   LockKeyhole,
   Instagram,
+  Users,
 } from "lucide-react";
 import roomImage from "@/assets/lotus-room-illustration.png.asset.json";
 import exteriorImage from "@/assets/lotus-exterior.png.asset.json";
 import streetImage from "@/assets/lotus-neighborhood.png.asset.json";
 import { createEnquiryUrl } from "@/lib/enquiry";
+import { defaultProperty, findProperty, properties, type PropertyListing } from "@/lib/properties";
 
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "Lotus Grand Women's PG | Your home in Thoraipakkam" },
+      { title: "Lotus PGs in Chennai | Women's PG & Boys' PG" },
       {
         name: "description",
         content:
-          "Find a welcoming women's PG in Thoraipakkam, Chennai. Explore AC and non-AC shared rooms, food, Wi-Fi and everyday comforts. Call or enquire about your stay.",
+          "Browse two Lotus PGs in Chennai: women's accommodation in Thoraipakkam and a boys' / men's PG in Sholinganallur. Shared rooms, homely food and everyday comforts.",
       },
-      { property: "og:title", content: "Lotus Grand Women's PG | A place to feel at home" },
+      { property: "og:title", content: "Lotus PGs in Chennai | A place to feel at home" },
       {
         property: "og:description",
-        content: "Shared rooms and everyday comforts for women in Thoraipakkam, Chennai.",
+        content:
+          "Women's PG in Thoraipakkam and a boys' / men's PG in Sholinganallur—shared rooms, homely food and everyday comforts.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/" },
@@ -105,8 +108,16 @@ const questions = [
       "A security deposit, AC electricity charges and a notice period may apply. Ask management for the current amounts and written terms before confirming or making any payment.",
   },
 ];
+const propertyFilters = [
+  { id: "all", label: "All PGs" },
+  { id: "womens", label: "Women's PG" },
+  { id: "boys", label: "Men's / Boys PG" },
+] as const;
+type PropertyFilter = (typeof propertyFilters)[number]["id"];
+
 const navigation = [
   { label: "About us", href: "#about" },
+  { label: "Our PGs", href: "#properties" },
   { label: "Our rooms", href: "#rooms" },
   { label: "Amenities", href: "#amenities" },
   { label: "Location", href: "#location" },
@@ -116,14 +127,16 @@ function Index() {
   const [ready, setReady] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [sharing, setSharing] = useState("2-sharing");
-  const [comfort, setComfort] = useState("AC");
+  const [propertyFilter, setPropertyFilter] = useState<PropertyFilter>("all");
+  const [selectedProperty, setSelectedProperty] = useState<PropertyListing>(defaultProperty);
+  const [sharing, setSharing] = useState(defaultProperty.sharingOptions[0] ?? "");
+  const [comfort, setComfort] = useState(defaultProperty.comfortOptions[0] ?? "");
   const [date, setDate] = useState("");
   const [name, setName] = useState("");
   const [gallery, setGallery] = useState<"exterior" | "street" | null>(null);
   const prefersReducedMotion = useReducedMotion();
   // Match server markup on the first client render; CSS suppresses motion immediately.
-  const reducedMotion = ready && prefersReducedMotion;
+  const reducedMotion = ready && prefersReducedMotion === true;
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     setReady(true);
@@ -163,10 +176,25 @@ function Index() {
     whileHover: { y: reducedMotion ? 0 : -5 },
     transition: { duration: 0.25, ease: "easeOut" as const },
   };
-  const openBooking = (room = "2-sharing") => {
-    setSharing(room);
+  const openBooking = (id: PropertyListing["id"] = "thoraipakkam", room?: string) => {
+    const property = findProperty(id);
+    if (!property) return;
+    setSelectedProperty(property);
+    setSharing(room ?? property.sharingOptions[0] ?? "");
+    setComfort(property.comfortOptions[0] ?? "");
     setBookingOpen(true);
   };
+  const selectProperty = (id: string) => {
+    const property = findProperty(id);
+    if (!property) return;
+    setSelectedProperty(property);
+    setSharing(property.sharingOptions[0] ?? "");
+    setComfort(property.comfortOptions[0] ?? "");
+  };
+  const visibleProperties =
+    propertyFilter === "all"
+      ? properties
+      : properties.filter((property) => property.category === propertyFilter);
   return (
     <>
       <header
@@ -334,6 +362,55 @@ function Index() {
             </div>
           </motion.div>
         </motion.section>
+        <motion.section {...reveal} className="section site-container" id="properties">
+          <motion.div variants={fadeUp} className="section-heading">
+            <span className="eyebrow">Our PGs in Chennai</span>
+            <h2 className="section-title">Choose the address that fits your day.</h2>
+            <p className="section-desc">
+              Browse by category and find the stay that suits your routine. Rents shown are starting
+              prices—current availability is confirmed by management.
+            </p>
+          </motion.div>
+          <motion.div
+            variants={fadeUp}
+            className="property-filters"
+            role="group"
+            aria-label="Filter PGs by category"
+          >
+            {propertyFilters.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={propertyFilter === item.id}
+                className={`property-filter${propertyFilter === item.id ? " is-active" : ""}`}
+                onClick={() => setPropertyFilter(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </motion.div>
+          <motion.div
+            key={propertyFilter}
+            variants={stagger}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="properties-grid"
+          >
+            {visibleProperties.map((property) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                reducedMotion={reducedMotion}
+                onContact={openBooking}
+              />
+            ))}
+          </motion.div>
+          <p className="price-note">
+            Starting rents shown. Current rent, deposit and availability are confirmed by management
+            before you book.
+          </p>
+        </motion.section>
         <motion.section {...reveal} className="rooms-section section" id="rooms">
           <div className="site-container">
             <motion.div variants={fadeUp} className="section-heading">
@@ -374,7 +451,7 @@ function Index() {
                   <motion.button
                     {...buttonMotion}
                     className="btn btn-outline"
-                    onClick={() => openBooking(`${count}-sharing`)}
+                    onClick={() => openBooking("thoraipakkam", `${count}-sharing`)}
                   >
                     Enquire about room <ArrowUpRight size={14} />
                   </motion.button>
@@ -599,10 +676,23 @@ function Index() {
             </span>
             <Dialog.Title>Let's find your room.</Dialog.Title>
             <Dialog.Description>
-              Share your preferences with management on WhatsApp. Availability, final rent and
-              payment terms will be confirmed before you book.
+              Share your preferences for {selectedProperty.name} with management on WhatsApp.
+              Availability, final rent and payment terms will be confirmed before you book.
             </Dialog.Description>
             <div className="booking-fields">
+              <label>
+                Property
+                <select
+                  value={selectedProperty.id}
+                  onChange={(e) => selectProperty(e.target.value)}
+                >
+                  {properties.map((property) => (
+                    <option key={property.id} value={property.id}>
+                      {property.shortName}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label>
                 Your name
                 <input
@@ -616,16 +706,17 @@ function Index() {
                 <label>
                   Room preference
                   <select value={sharing} onChange={(e) => setSharing(e.target.value)}>
-                    {[2, 3, 4, 5].map((n) => (
-                      <option key={n}>{n}-sharing</option>
+                    {selectedProperty.sharingOptions.map((option) => (
+                      <option key={option}>{option}</option>
                     ))}
                   </select>
                 </label>
                 <label>
                   Room type
                   <select value={comfort} onChange={(e) => setComfort(e.target.value)}>
-                    <option>AC</option>
-                    <option>Non-AC</option>
+                    {selectedProperty.comfortOptions.map((option) => (
+                      <option key={option}>{option}</option>
+                    ))}
                   </select>
                 </label>
               </div>
@@ -636,15 +727,22 @@ function Index() {
             </div>
             <motion.a
               {...buttonMotion}
-              href={createEnquiryUrl({ sharing, comfort, date, name })}
+              href={createEnquiryUrl({
+                sharing,
+                comfort,
+                date,
+                name,
+                property: selectedProperty.shortName,
+                phone: selectedProperty.enquiryPhone,
+              })}
               target="_blank"
               rel="noreferrer"
               className="btn btn-primary modal-call"
             >
               <MessageCircle size={17} /> Send booking enquiry
             </motion.a>
-            <a className="booking-phone" href="tel:+919962310770">
-              <Phone size={14} /> Prefer a call? +91 99623 10770
+            <a className="booking-phone" href={selectedProperty.phoneHref}>
+              <Phone size={14} /> Prefer a call? {selectedProperty.phoneDisplay}
             </a>
             <p className="booking-disclaimer">
               No payment is collected here. An enquiry is not a confirmed reservation.
@@ -683,5 +781,118 @@ function Index() {
         </span>
       )}
     </>
+  );
+}
+
+function PropertyCard({
+  property,
+  reducedMotion,
+  onContact,
+}: {
+  property: PropertyListing;
+  reducedMotion: boolean;
+  onContact: (id: PropertyListing["id"]) => void;
+}) {
+  const [phoneVisible, setPhoneVisible] = useState(false);
+  const fadeUp: Variants = {
+    hidden: { opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 24 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: reducedMotion ? 0 : 0.5, ease: "easeOut" },
+    },
+  };
+  const cardMotion = {
+    whileHover: { y: reducedMotion ? 0 : -5 },
+    transition: { duration: 0.25, ease: "easeOut" as const },
+  };
+  const buttonMotion = {
+    whileHover: { y: reducedMotion ? 0 : -2 },
+    whileTap: { scale: reducedMotion ? 1 : 0.98 },
+    transition: { duration: 0.2, ease: "easeOut" as const },
+  };
+
+  return (
+    <motion.article variants={fadeUp} {...cardMotion} className="property-card motion-card">
+      <div className="property-card-head">
+        <span className="icon-box">
+          {property.category === "womens" ? <Heart size={21} /> : <Users size={21} />}
+        </span>
+        <span className="property-category">{property.categoryLabel}</span>
+      </div>
+      <h3>{property.name}</h3>
+      <p className="property-badge">{property.badge}</p>
+      <p className="property-location">
+        <MapPin size={14} /> {property.location}
+      </p>
+      <p className="property-rent">
+        {property.startingRent}
+        <span> / month</span>
+      </p>
+      <p className="property-rent-note">{property.rentNote}</p>
+      <div className="property-facts">
+        <div className="property-fact">
+          <span>Occupancy</span>
+          <strong>{property.occupancy}</strong>
+        </div>
+        <div className="property-fact">
+          <span>Room type</span>
+          <strong>{property.roomType}</strong>
+        </div>
+      </div>
+      <p className="property-food">
+        <Utensils size={14} /> {property.food}
+      </p>
+      {property.charges.length > 0 ? (
+        <div className="charges-grid">
+          {property.charges.map((charge) => (
+            <div className="charge" key={charge.label}>
+              <span>{charge.label}</span>
+              <strong>{charge.value}</strong>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="property-terms-note">{property.termsNote}</p>
+      )}
+      <ul className="property-amenities">
+        {property.amenities.map((item) => (
+          <li key={item}>
+            <Check size={12} /> {item}
+          </li>
+        ))}
+      </ul>
+      <div className="property-actions">
+        {phoneVisible ? (
+          <motion.a
+            {...buttonMotion}
+            className="btn btn-outline"
+            href={property.phoneHref}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: reducedMotion ? 0 : 0.25 }}
+          >
+            <Phone size={14} /> {property.phoneDisplay}
+          </motion.a>
+        ) : (
+          <motion.button
+            {...buttonMotion}
+            type="button"
+            className="btn btn-outline"
+            onClick={() => setPhoneVisible(true)}
+          >
+            <Phone size={14} /> View Phone No.
+          </motion.button>
+        )}
+        <motion.button
+          {...buttonMotion}
+          type="button"
+          className="btn btn-primary"
+          onClick={() => onContact(property.id)}
+        >
+          Contact Owner <ArrowUpRight size={14} />
+        </motion.button>
+      </div>
+    </motion.article>
   );
 }

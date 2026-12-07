@@ -991,11 +991,221 @@ button {
   .motion-card[style],
   .section-heading[style],
   .rooms-grid[style],
+  .properties-grid[style],
+  .property-filters[style],
+  .property-card[style],
   .amenities-grid[style],
   .location-grid[style],
   .property-photos[style],
   .footer-links[style] {
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* Property listings: filter toggle, listing cards, charges and terms. */
+.property-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 34px;
+}
+.property-filter {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted-foreground);
+  border-radius: 999px;
+  padding: 0 21px;
+  min-height: 42px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.property-filter:hover {
+  border-color: var(--lavender);
+  color: var(--primary);
+}
+.property-filter.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.properties-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+  max-width: 980px;
+  margin-inline: auto;
+}
+.property-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  padding: 26px 24px;
+}
+.property-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.property-category {
+  background: var(--lavender-soft);
+  color: var(--primary);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.property-card h3 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  margin-top: 18px;
+}
+.property-badge {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  margin-top: 6px;
+}
+.property-location {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin-top: 12px;
+}
+.property-location svg {
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.property-rent {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.9px;
+  margin-top: 16px;
+}
+.property-rent span {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+}
+.property-rent-note {
+  font-size: 10px;
+  color: var(--muted-foreground);
+  margin-top: 4px;
+}
+.property-facts {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.property-fact {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 12px;
+}
+.property-fact span {
+  color: var(--muted-foreground);
+}
+.property-fact strong {
+  font-weight: 600;
+  text-align: right;
+}
+.property-food {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  margin-top: 14px;
+}
+.property-food svg {
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.charges-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+.charge {
+  background: var(--warm);
+  border-radius: 10px;
+  padding: 12px 13px;
+}
+.charge span {
+  display: block;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+.charge strong {
+  display: block;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.property-terms-note {
+  background: var(--warm);
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  margin-top: 18px;
+}
+.property-amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+}
+.property-amenities li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 11px;
+}
+.property-amenities svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.property-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.property-actions .btn {
+  flex: 1;
+  padding-inline: 12px;
+}
+@media (max-width: 640px) {
+  .properties-grid {
+    grid-template-columns: 1fr;
+  }
+  .property-actions {
+    flex-direction: column;
+  }
+  .property-actions .btn {
+    width: 100%;
   }
 }

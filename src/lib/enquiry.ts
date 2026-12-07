@@ -1,11 +1,30 @@
-type EnquiryPreferences = { name: string; sharing: string; comfort: string; date: string };
+export const DEFAULT_ENQUIRY_PROPERTY = "Lotus Grand Women's PG – Thoraipakkam";
+export const DEFAULT_ENQUIRY_PHONE = "919962310770";
 
-export function createEnquiryUrl({ name, sharing, comfort, date }: EnquiryPreferences): string {
-  const lines = ["Hello Lotus Grand Women's PG! I'd like to enquire about a room."];
+type EnquiryPreferences = {
+  name: string;
+  sharing: string;
+  comfort: string;
+  date: string;
+  /** Property the visitor is enquiring about; defaults to the Thoraipakkam PG. */
+  property?: string;
+  /** WhatsApp number in wa.me form; defaults to the business number. */
+  phone?: string;
+};
+
+export function createEnquiryUrl({
+  name,
+  sharing,
+  comfort,
+  date,
+  property = DEFAULT_ENQUIRY_PROPERTY,
+  phone = DEFAULT_ENQUIRY_PHONE,
+}: EnquiryPreferences): string {
+  const lines = [`Hello ${property}! I'd like to enquire about a room.`];
   if (name.trim()) lines.push(`Name: ${name.trim()}`);
   if (sharing) lines.push(`Sharing preference: ${sharing}`);
   if (comfort) lines.push(`Room type: ${comfort}`);
   if (date) lines.push(`Preferred move-in date: ${date}`);
   lines.push("Please confirm availability, current rent, deposit and booking/payment terms.");
-  return `https://wa.me/919962310770?text=${encodeURIComponent(lines.join("\n"))}`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`;
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createEnquiryUrl } from "@/lib/enquiry";
+import { findProperty } from "@/lib/properties";
 
 describe("Room booking enquiry", () => {
   it("sends room preferences to the supplied business number for confirmation, not a payment", () => {
@@ -19,5 +20,31 @@ describe("Room booking enquiry", () => {
     expect(result.searchParams.get("text")).toContain(
       "Please confirm availability, current rent, deposit and booking/payment terms.",
     );
+    expect(result.searchParams.get("text")).toContain(
+      "Hello Lotus Grand Women's PG – Thoraipakkam!",
+    );
+  });
+
+  it("names the Sholinganallur property and sends it to the same business number", () => {
+    const property = findProperty("sholinganallur");
+    if (!property) throw new Error('Property listing "sholinganallur" is missing');
+
+    const result = new URL(
+      createEnquiryUrl({
+        name: "Arjun",
+        sharing: "Triple sharing",
+        comfort: "Non-AC",
+        date: "2027-01-05",
+        property: property.shortName,
+        phone: property.enquiryPhone,
+      }),
+    );
+
+    expect(result.pathname).toBe("/919962310770");
+    expect(result.searchParams.get("text")).toContain("Hello Lotus PG – Sholinganallur!");
+    expect(result.searchParams.get("text")).toContain("Name: Arjun");
+    expect(result.searchParams.get("text")).toContain("Sharing preference: Triple sharing");
+    expect(result.searchParams.get("text")).toContain("Room type: Non-AC");
+    expect(result.searchParams.get("text")).toContain("Preferred move-in date: 2027-01-05");
   });
 });
