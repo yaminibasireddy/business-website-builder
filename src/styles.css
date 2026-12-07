@@ -1188,6 +1188,80 @@ button {
   color: var(--primary);
   flex-shrink: 0;
 }
+.property-block-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-top: 18px;
+}
+.property-block-label + .property-amenities {
+  margin-top: 10px;
+}
+.property-rooms {
+  margin-top: 18px;
+}
+.property-rooms .property-block-label {
+  margin-top: 0;
+}
+.property-room-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.property-room {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  background: var(--warm);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+.property-room span {
+  color: var(--muted-foreground);
+}
+.property-room strong {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+.property-room-note {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  margin-top: 8px;
+}
+.property-suitable {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  margin-top: 14px;
+}
+.property-suitable svg {
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.property-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.property-rule {
+  background: var(--lavender-soft);
+  color: var(--primary);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
 .property-actions {
   display: flex;
   gap: 10px;

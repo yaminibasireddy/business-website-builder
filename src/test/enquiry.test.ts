@@ -47,4 +47,25 @@ describe("Room booking enquiry", () => {
     expect(result.searchParams.get("text")).toContain("Room type: Non-AC");
     expect(result.searchParams.get("text")).toContain("Preferred move-in date: 2027-01-05");
   });
+
+  it("names the luxury property and its room option in the enquiry", () => {
+    const property = findProperty("luxury-sholinganallur");
+    if (!property) throw new Error('Property listing "luxury-sholinganallur" is missing');
+
+    const result = new URL(
+      createEnquiryUrl({
+        name: "Karthik",
+        sharing: "Twin sharing",
+        comfort: "AC",
+        date: "2027-02-01",
+        property: property.shortName,
+        phone: property.enquiryPhone,
+      }),
+    );
+
+    expect(result.pathname).toBe("/919962310770");
+    expect(result.searchParams.get("text")).toContain("Hello Lotus Luxury PG – Sholinganallur!");
+    expect(result.searchParams.get("text")).toContain("Sharing preference: Twin sharing");
+    expect(result.searchParams.get("text")).toContain("Room type: AC");
+  });
 });

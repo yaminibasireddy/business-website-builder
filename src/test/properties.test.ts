@@ -8,9 +8,13 @@ function requireProperty(id: string) {
 }
 
 describe("Property listings", () => {
-  it("lists both properties, one per category, with Thoraipakkam first", () => {
-    expect(properties.map((property) => property.id)).toEqual(["thoraipakkam", "sholinganallur"]);
-    expect(properties.map((property) => property.category)).toEqual(["womens", "boys"]);
+  it("lists all three properties with Thoraipakkam first", () => {
+    expect(properties.map((property) => property.id)).toEqual([
+      "thoraipakkam",
+      "sholinganallur",
+      "luxury-sholinganallur",
+    ]);
+    expect(properties.map((property) => property.category)).toEqual(["womens", "boys", "boys"]);
   });
 
   it("shows the Sholinganallur charges and terms exactly as supplied", () => {
@@ -56,6 +60,91 @@ describe("Property listings", () => {
 
     expect(property.phoneDisplay).toBe("+91 99623 10770");
     expect(property.phoneHref).toBe("tel:+919962310770");
+    expect(property.enquiryPhone).toBe("919962310770");
+  });
+
+  it("files the luxury listing under the men's / boys category with its badge", () => {
+    const property = requireProperty("luxury-sholinganallur");
+
+    expect(property.category).toBe("boys");
+    expect(property.categoryLabel).toBe("Men's / Boys PG");
+    expect(property.name).toBe("Lotus Luxury PG – Sholinganallur");
+    expect(property.shortName).toBe("Lotus Luxury PG – Sholinganallur");
+    expect(property.badge).toBe("Boys / Men's PG · Fully Furnished · Gated Community");
+    expect(property.location).toContain("Sholinganallur, Chennai");
+    expect(property.location).toContain("3-floor property");
+    expect(property.location).toContain("caretaker managed");
+    expect(property.location).toContain("1 covered parking");
+  });
+
+  it("lists the luxury room options with the availability supplied", () => {
+    const property = requireProperty("luxury-sholinganallur");
+
+    expect(property.roomOptions).toEqual([
+      { label: "Private room", note: "2 rooms available" },
+      { label: "Twin sharing", note: "2 rooms available" },
+      { label: "Triple sharing", note: "2 rooms available" },
+      { label: "Quad sharing", note: "2 rooms available" },
+    ]);
+    expect(property.roomOptionsNote).toBe("All rooms have attached bathrooms.");
+    expect(property.sharingOptions).toEqual([
+      "Private room",
+      "Twin sharing",
+      "Triple sharing",
+      "Quad sharing",
+    ]);
+  });
+
+  it("names who the luxury listing suits and the services included in the rent", () => {
+    const property = requireProperty("luxury-sholinganallur");
+
+    expect(property.suitableFor).toEqual([
+      "Working professionals",
+      "Students",
+      "Business individuals",
+    ]);
+    expect(property.includedServices).toEqual([
+      "Free Wi-Fi",
+      "Housekeeping",
+      "Cooking gas",
+      "Water charges",
+      "Trash removal",
+      "DTH",
+    ]);
+  });
+
+  it("shows the luxury furnishing list and house rules as supplied", () => {
+    const property = requireProperty("luxury-sholinganallur");
+
+    expect(property.amenities).toEqual([
+      "Air conditioner",
+      "Modular kitchen with chimney & dining table",
+      "Washing machine",
+      "Refrigerator",
+      "Water purifier",
+      "Geyser",
+      "Wardrobe",
+      "TV",
+      "Power backup",
+      "CCTV surveillance",
+      "Regular water supply",
+    ]);
+    expect(property.houseRules).toEqual(["Only veg", "No smoking", "No alcohol"]);
+  });
+
+  it("keeps the luxury rent unquoted until management confirms it", () => {
+    const property = requireProperty("luxury-sholinganallur");
+
+    expect(property.startingRent).toBeUndefined();
+    expect(property.charges).toEqual([]);
+    expect(property.termsNote).toContain("confirmed by management");
+  });
+
+  it("labels the luxury contact reveal as View Number on the same number", () => {
+    const property = requireProperty("luxury-sholinganallur");
+
+    expect(property.revealLabel).toBe("View Number");
+    expect(property.phoneDisplay).toBe("+91 99623 10770");
     expect(property.enquiryPhone).toBe("919962310770");
   });
 

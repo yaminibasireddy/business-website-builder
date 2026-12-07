@@ -407,8 +407,8 @@ function Index() {
             ))}
           </motion.div>
           <p className="price-note">
-            Starting rents shown. Current rent, deposit and availability are confirmed by management
-            before you book.
+            Starting rents shown where listed. Current rent, deposit and availability are confirmed
+            by management before you book.
           </p>
         </motion.section>
         <motion.section {...reveal} className="rooms-section section" id="rooms">
@@ -825,11 +825,15 @@ function PropertyCard({
       <p className="property-location">
         <MapPin size={14} /> {property.location}
       </p>
-      <p className="property-rent">
-        {property.startingRent}
-        <span> / month</span>
-      </p>
-      <p className="property-rent-note">{property.rentNote}</p>
+      {property.startingRent ? (
+        <p className="property-rent">
+          {property.startingRent}
+          <span> / month</span>
+        </p>
+      ) : (
+        <p className="property-rent">Rent on request</p>
+      )}
+      {property.rentNote ? <p className="property-rent-note">{property.rentNote}</p> : null}
       <div className="property-facts">
         <div className="property-fact">
           <span>Occupancy</span>
@@ -855,6 +859,42 @@ function PropertyCard({
       ) : (
         <p className="property-terms-note">{property.termsNote}</p>
       )}
+      {property.roomOptions ? (
+        <div className="property-rooms">
+          <span className="property-block-label">Rooms available</span>
+          <div className="property-room-list">
+            {property.roomOptions.map((room) => (
+              <div className="property-room" key={room.label}>
+                <span>{room.label}</span>
+                <strong>{room.note}</strong>
+              </div>
+            ))}
+          </div>
+          {property.roomOptionsNote ? (
+            <p className="property-room-note">{property.roomOptionsNote}</p>
+          ) : null}
+        </div>
+      ) : null}
+      {property.suitableFor ? (
+        <p className="property-suitable">
+          <Users size={14} /> Suitable for {property.suitableFor.join(", ")}.
+        </p>
+      ) : null}
+      {property.includedServices ? (
+        <>
+          <span className="property-block-label">Included services</span>
+          <ul className="property-amenities">
+            {property.includedServices.map((item) => (
+              <li key={item}>
+                <Check size={12} /> {item}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {property.amenitiesLabel ? (
+        <span className="property-block-label">{property.amenitiesLabel}</span>
+      ) : null}
       <ul className="property-amenities">
         {property.amenities.map((item) => (
           <li key={item}>
@@ -862,6 +902,15 @@ function PropertyCard({
           </li>
         ))}
       </ul>
+      {property.houseRules ? (
+        <div className="property-rules">
+          {property.houseRules.map((rule) => (
+            <span className="property-rule" key={rule}>
+              {rule}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <div className="property-actions">
         {phoneVisible ? (
           <motion.a
@@ -881,7 +930,7 @@ function PropertyCard({
             className="btn btn-outline"
             onClick={() => setPhoneVisible(true)}
           >
-            <Phone size={14} /> View Phone No.
+            <Phone size={14} /> {property.revealLabel ?? "View Phone No."}
           </motion.button>
         )}
         <motion.button

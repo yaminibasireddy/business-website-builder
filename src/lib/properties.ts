@@ -4,8 +4,11 @@ export type PropertyCategory = "womens" | "boys";
 
 export type PropertyCharge = { label: string; value: string };
 
+/** A room configuration offered by a property, with its availability note. */
+export type PropertyRoomOption = { label: string; note: string };
+
 export type PropertyListing = {
-  id: "thoraipakkam" | "sholinganallur";
+  id: "thoraipakkam" | "sholinganallur" | "luxury-sholinganallur";
   /** Full name shown on the listing card. */
   name: string;
   /** Short name used in the enquiry form and the WhatsApp message. */
@@ -14,8 +17,9 @@ export type PropertyListing = {
   categoryLabel: string;
   badge: string;
   location: string;
-  startingRent: string;
-  rentNote: string;
+  /** Starting rent. Omitted when the owner has not given one. */
+  startingRent?: string;
+  rentNote?: string;
   occupancy: string;
   roomType: string;
   food: string;
@@ -24,9 +28,23 @@ export type PropertyListing = {
   /** Shown instead of the charges grid when amounts still need confirming. */
   termsNote: string;
   amenities: string[];
+  /** Heading above the amenity chips. Omitted when the list needs no label. */
+  amenitiesLabel?: string;
   phoneDisplay: string;
   phoneHref: string;
   enquiryPhone: string;
+  /** Label on the button that reveals the contact number. */
+  revealLabel?: string;
+  /** Who the property suits. Omitted when not stated. */
+  suitableFor?: string[];
+  /** Room configurations offered, each with its availability. */
+  roomOptions?: PropertyRoomOption[];
+  /** Shown under the room options, e.g. a shared bathroom fact. */
+  roomOptionsNote?: string;
+  /** Services covered by the rent. */
+  includedServices?: string[];
+  /** House rules shown as badges. */
+  houseRules?: string[];
   sharingOptions: string[];
   comfortOptions: string[];
 };
@@ -91,7 +109,64 @@ const sholinganallur: PropertyListing = {
   comfortOptions: ["Non-AC"],
 };
 
-export const properties: readonly PropertyListing[] = [thoraipakkam, sholinganallur];
+const luxurySholinganallur: PropertyListing = {
+  id: "luxury-sholinganallur",
+  name: "Lotus Luxury PG – Sholinganallur",
+  shortName: "Lotus Luxury PG – Sholinganallur",
+  category: "boys",
+  categoryLabel: "Men's / Boys PG",
+  badge: "Boys / Men's PG · Fully Furnished · Gated Community",
+  location: "Sholinganallur, Chennai (3-floor property, caretaker managed, 1 covered parking)",
+  occupancy: "Private, twin, triple & quad sharing · 2 rooms each",
+  roomType: "AC rooms · attached bathrooms",
+  food: "Only veg household. Cooking gas included — confirm meal service with management.",
+  charges: [],
+  termsNote:
+    "Rent, security deposit and current availability are confirmed by management before you book.",
+  amenitiesLabel: "Key amenities & furnishing",
+  amenities: [
+    "Air conditioner",
+    "Modular kitchen with chimney & dining table",
+    "Washing machine",
+    "Refrigerator",
+    "Water purifier",
+    "Geyser",
+    "Wardrobe",
+    "TV",
+    "Power backup",
+    "CCTV surveillance",
+    "Regular water supply",
+  ],
+  phoneDisplay: "+91 99623 10770",
+  phoneHref: "tel:+919962310770",
+  enquiryPhone: "919962310770",
+  revealLabel: "View Number",
+  suitableFor: ["Working professionals", "Students", "Business individuals"],
+  roomOptions: [
+    { label: "Private room", note: "2 rooms available" },
+    { label: "Twin sharing", note: "2 rooms available" },
+    { label: "Triple sharing", note: "2 rooms available" },
+    { label: "Quad sharing", note: "2 rooms available" },
+  ],
+  roomOptionsNote: "All rooms have attached bathrooms.",
+  includedServices: [
+    "Free Wi-Fi",
+    "Housekeeping",
+    "Cooking gas",
+    "Water charges",
+    "Trash removal",
+    "DTH",
+  ],
+  houseRules: ["Only veg", "No smoking", "No alcohol"],
+  sharingOptions: ["Private room", "Twin sharing", "Triple sharing", "Quad sharing"],
+  comfortOptions: ["AC"],
+};
+
+export const properties: readonly PropertyListing[] = [
+  thoraipakkam,
+  sholinganallur,
+  luxurySholinganallur,
+];
 
 export const defaultProperty: PropertyListing = thoraipakkam;
 
