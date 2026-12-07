@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Keep the business landing page in `src/routes/index.tsx`, with section anchors for in-page navigation; the root layout retains the shared document and providers.
+- Keep WhatsApp message construction in the client-safe `src/lib/enquiry.ts` and cover enquiry rules in `src/test/enquiry.test.ts` so preferences remain consistent across contact paths.
+- Import app media through CDN asset pointers; identify illustrative imagery separately from the supplied real property photos to avoid misrepresenting the accommodation.
