@@ -63,7 +63,7 @@ describe("Room booking enquiry", () => {
       }),
     );
 
-    expect(result.pathname).toBe("/919962310770");
+    expect(result.pathname).toBe("/919094086085");
     expect(result.searchParams.get("text")).toContain("Hello Lotus Luxury PG – Sholinganallur!");
     expect(result.searchParams.get("text")).toContain("Sharing preference: Twin sharing");
     expect(result.searchParams.get("text")).toContain("Room type: AC");

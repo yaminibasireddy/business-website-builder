@@ -137,9 +137,9 @@ const luxurySholinganallur: PropertyListing = {
     "CCTV surveillance",
     "Regular water supply",
   ],
-  phoneDisplay: "+91 99623 10770",
-  phoneHref: "tel:+919962310770",
-  enquiryPhone: "919962310770",
+  phoneDisplay: "+91 90940 86085",
+  phoneHref: "tel:+919094086085",
+  enquiryPhone: "919094086085",
   revealLabel: "View Number",
   suitableFor: ["Working professionals", "Students", "Business individuals"],
   roomOptions: [

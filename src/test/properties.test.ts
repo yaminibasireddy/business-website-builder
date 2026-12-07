@@ -140,12 +140,13 @@ describe("Property listings", () => {
     expect(property.termsNote).toContain("confirmed by management");
   });
 
-  it("labels the luxury contact reveal as View Number on the same number", () => {
+  it("labels the luxury contact reveal as View Number on its own number", () => {
     const property = requireProperty("luxury-sholinganallur");
 
     expect(property.revealLabel).toBe("View Number");
-    expect(property.phoneDisplay).toBe("+91 99623 10770");
-    expect(property.enquiryPhone).toBe("919962310770");
+    expect(property.phoneDisplay).toBe("+91 90940 86085");
+    expect(property.phoneHref).toBe("tel:+919094086085");
+    expect(property.enquiryPhone).toBe("919094086085");
   });
 
   it("keeps unconfirmed Thoraipakkam amounts out of the charges grid", () => {
