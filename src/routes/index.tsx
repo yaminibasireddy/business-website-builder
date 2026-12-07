@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowRight,
@@ -120,84 +121,142 @@ function Index() {
   const [date, setDate] = useState("");
   const [name, setName] = useState("");
   const [gallery, setGallery] = useState<"exterior" | "street" | null>(null);
-  useEffect(() => setReady(true), []);
+  const prefersReducedMotion = useReducedMotion();
+  // Match server markup on the first client render; CSS suppresses motion immediately.
+  const reducedMotion = ready && prefersReducedMotion;
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    setReady(true);
+    const updateScroll = () => setScrolled(window.scrollY > 20);
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
+  }, []);
+  const fadeUp: Variants = {
+    hidden: { opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 24 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: reducedMotion ? 0 : 0.5,
+        ease: "easeOut",
+        staggerChildren: reducedMotion ? 0 : 0.1,
+      },
+    },
+  };
+  const stagger: Variants = {
+    hidden: {},
+    visible: { transition: { staggerChildren: reducedMotion ? 0 : 0.1 } },
+  };
+  const reveal = {
+    initial: "hidden",
+    whileInView: "visible",
+    viewport: { once: true, amount: 0.2 },
+    variants: fadeUp,
+  };
+  const buttonMotion = {
+    whileHover: { y: reducedMotion ? 0 : -2 },
+    whileTap: { scale: reducedMotion ? 1 : 0.98 },
+    transition: { duration: 0.2, ease: "easeOut" as const },
+  };
+  const cardMotion = {
+    whileHover: { y: reducedMotion ? 0 : -5 },
+    transition: { duration: 0.25, ease: "easeOut" as const },
+  };
   const openBooking = (room = "2-sharing") => {
     setSharing(room);
     setBookingOpen(true);
   };
   return (
     <>
-      <header className="site-container">
-        <div className="site-header">
-          <a href="#home" className="wordmark" aria-label="Lotus Grand Women's PG home">
-            Lotus Grand<span>Women's PG · Chennai</span>
-          </a>
-          <nav className="desktop-nav" aria-label="Main navigation">
-            {navigation.map((item) => (
-              <a key={item.href} href={item.href}>
-                {item.label}
-              </a>
-            ))}
-            <a className="btn btn-primary" href="tel:+919962310770">
-              <Phone size={14} /> Call us
+      <header
+        className={`site-navigation${scrolled ? " is-scrolled" : ""}`}
+        data-testid="site-navigation"
+      >
+        <div className="site-container">
+          <div className="site-header">
+            <a href="#home" className="wordmark" aria-label="Lotus Grand Women's PG home">
+              Lotus Grand<span>Women's PG · Chennai</span>
             </a>
-          </nav>
-          <button
-            className="mobile-menu-button"
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? <X size={23} /> : <Menu size={23} />}
-          </button>
+            <nav className="desktop-nav" aria-label="Main navigation">
+              {navigation.map((item) => (
+                <a key={item.href} href={item.href}>
+                  {item.label}
+                </a>
+              ))}
+              <motion.a {...buttonMotion} className="btn btn-primary" href="tel:+919962310770">
+                <Phone size={14} /> Call us
+              </motion.a>
+            </nav>
+            <button
+              className="mobile-menu-button"
+              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? <X size={23} /> : <Menu size={23} />}
+            </button>
+          </div>
+          {menuOpen && (
+            <nav className="mobile-nav" aria-label="Mobile navigation">
+              {navigation.map((item) => (
+                <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
+                  {item.label}
+                </a>
+              ))}
+              <a href="tel:+919962310770">Call us</a>
+            </nav>
+          )}
         </div>
-        {menuOpen && (
-          <nav className="mobile-nav" aria-label="Mobile navigation">
-            {navigation.map((item) => (
-              <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
-                {item.label}
-              </a>
-            ))}
-            <a href="tel:+919962310770">Call us</a>
-          </nav>
-        )}
       </header>
       <main>
         <section className="hero" id="home">
           <div className="site-container hero-grid">
-            <div>
-              <span className="eyebrow">
+            <motion.div variants={stagger} initial="hidden" animate="visible">
+              <motion.span variants={fadeUp} className="eyebrow">
                 <MapPin size={13} /> Thoraipakkam, Chennai
-              </span>
+              </motion.span>
               <h1>
-                A new city.
-                <br />A new chapter.
-                <br />
-                <em>A place to call home.</em>
+                <motion.span className="headline-line" variants={fadeUp}>
+                  A new city.
+                </motion.span>{" "}
+                <motion.span className="headline-line" variants={fadeUp}>
+                  A new chapter.
+                </motion.span>{" "}
+                <motion.em className="headline-line" variants={fadeUp}>
+                  A place to call home.
+                </motion.em>
               </h1>
-              <p className="hero-copy">
+              <motion.p variants={fadeUp} className="hero-copy">
                 Welcome to Lotus Grand Women's PG. Comfortable living, homely food, and a welcoming
                 space to make your own—right here in Thoraipakkam.
-              </p>
-              <div className="hero-actions">
-                <button className="btn btn-primary" onClick={() => openBooking()}>
+              </motion.p>
+              <motion.div variants={fadeUp} className="hero-actions">
+                <motion.button
+                  {...buttonMotion}
+                  className="btn btn-primary"
+                  onClick={() => openBooking()}
+                >
                   Find your room <ArrowRight size={16} />
-                </button>
-                <a href="tel:+919962310770" className="btn btn-outline">
+                </motion.button>
+                <motion.a {...buttonMotion} href="tel:+919962310770" className="btn btn-outline">
                   <Phone size={14} /> Talk to us
-                </a>
-              </div>
-              <div className="hero-meta">
+                </motion.a>
+              </motion.div>
+              <motion.div variants={fadeUp} className="hero-meta">
                 <span>
                   <ShieldCheck size={14} /> Exclusively for women
                 </span>
                 <span>
                   <BedDouble size={14} /> AC & non-AC rooms
                 </span>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
             <div className="hero-image-wrap">
-              <img
+              <motion.img
+                initial={{ scale: reducedMotion ? 1 : 0.96, opacity: reducedMotion ? 1 : 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
                 className="hero-image"
                 src={roomImage.url}
                 width={1448}
@@ -205,7 +264,11 @@ function Index() {
                 fetchPriority="high"
                 alt="Illustration of a sunlit shared bedroom with lavender bedding"
               />
-              <div className="floating-card">
+              <motion.div
+                animate={{ y: ready && !reducedMotion ? [-4, 4, -4] : 0 }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="floating-card"
+              >
                 <span className="icon-box">
                   <Heart size={21} />
                 </span>
@@ -213,7 +276,7 @@ function Index() {
                   <strong>More than just a room.</strong>
                   <p>A little comfort. A sense of belonging.</p>
                 </div>
-              </div>
+              </motion.div>
               <p className="photo-note">Illustrative room image · Visit to see our actual rooms</p>
             </div>
           </div>
@@ -232,8 +295,8 @@ function Index() {
             <MapPin /> Convenient OMR location
           </div>
         </div>
-        <section className="site-container section about-grid" id="about">
-          <div className="about-panel">
+        <motion.section {...reveal} className="site-container section about-grid" id="about">
+          <motion.div variants={fadeUp} {...cardMotion} className="about-panel">
             <Quote className="quote-icon" size={30} />
             <p>
               Room to settle in.
@@ -242,8 +305,8 @@ function Index() {
               <br />A home for your next chapter.
             </p>
             <p className="small">Welcome to Lotus Grand</p>
-          </div>
-          <div>
+          </motion.div>
+          <motion.div variants={fadeUp}>
             <span className="eyebrow">A little about us</span>
             <h2 className="section-title">
               Your everyday life,
@@ -269,20 +332,31 @@ function Index() {
                 <Check /> Homely atmosphere
               </span>
             </div>
-          </div>
-        </section>
-        <section className="rooms-section section" id="rooms">
+          </motion.div>
+        </motion.section>
+        <motion.section {...reveal} className="rooms-section section" id="rooms">
           <div className="site-container">
-            <div className="section-heading">
+            <motion.div variants={fadeUp} className="section-heading">
               <span className="eyebrow">A space that fits you</span>
               <h2 className="section-title">Find your kind of room.</h2>
               <p className="section-desc">
                 A little more privacy or a little more company. Choose what feels right.
               </p>
-            </div>
-            <div className="rooms-grid">
+            </motion.div>
+            <motion.div
+              variants={stagger}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="rooms-grid"
+            >
               {[2, 3, 4, 5].map((count) => (
-                <article className="room-card" key={count}>
+                <motion.article
+                  variants={fadeUp}
+                  {...cardMotion}
+                  className="room-card motion-card"
+                  key={count}
+                >
                   <span className="icon-box">
                     <BedDouble size={23} />
                   </span>
@@ -297,30 +371,42 @@ function Index() {
                           : "A budget-friendly way to settle in."}
                   </p>
                   <span className="room-badge">AC & non-AC options</span>
-                  <button
+                  <motion.button
+                    {...buttonMotion}
                     className="btn btn-outline"
                     onClick={() => openBooking(`${count}-sharing`)}
                   >
                     Enquire about room <ArrowUpRight size={14} />
-                  </button>
-                </article>
+                  </motion.button>
+                </motion.article>
               ))}
-            </div>
+            </motion.div>
             <p className="price-note">
               Indicative monthly rent <strong>₹6,500–₹10,000</strong> · Current prices and
               availability confirmed by management.
             </p>
           </div>
-        </section>
-        <section className="section site-container" id="amenities">
-          <div className="section-heading">
+        </motion.section>
+        <motion.section {...reveal} className="section site-container" id="amenities">
+          <motion.div variants={fadeUp} className="section-heading">
             <span className="eyebrow">The everyday essentials</span>
             <h2 className="section-title">Less to worry about. More to enjoy.</h2>
             <p className="section-desc">Thoughtful comforts that help you feel at home.</p>
-          </div>
-          <div className="amenities-grid">
+          </motion.div>
+          <motion.div
+            variants={stagger}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="amenities-grid"
+          >
             {amenities.map(({ icon: Icon, title, description }) => (
-              <div className="amenity" key={title}>
+              <motion.div
+                variants={fadeUp}
+                {...cardMotion}
+                className="amenity motion-card"
+                key={title}
+              >
                 <span className="icon-box">
                   <Icon size={20} />
                 </span>
@@ -328,17 +414,17 @@ function Index() {
                   <h3>{title}</h3>
                   <p>{description}</p>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
           <p className="price-note">
             Amenities listed in the supplied property details. Confirm room-specific facilities when
             you enquire.
           </p>
-        </section>
-        <section className="location-section section" id="location">
-          <div className="site-container location-grid">
-            <div>
+        </motion.section>
+        <motion.section {...reveal} className="location-section section" id="location">
+          <motion.div variants={stagger} className="site-container location-grid">
+            <motion.div variants={fadeUp}>
               <span className="eyebrow">A well-connected neighborhood</span>
               <h2 className="section-title">
                 Close to your day.
@@ -349,7 +435,7 @@ function Index() {
                 Make yourself at home on NIK Avenue, with shops, supermarkets, and the work areas
                 along OMR within the surrounding neighborhood.
               </p>
-              <div className="address">
+              <motion.div variants={fadeUp} {...cardMotion} className="address motion-card">
                 <MapPin size={19} />
                 <p>
                   No 3/452H, Shree Homes, NIK Avenue,
@@ -358,19 +444,28 @@ function Index() {
                   <br />
                   Chennai, Tamil Nadu 600097
                 </p>
-              </div>
-              <a
+              </motion.div>
+              <motion.a
+                {...buttonMotion}
                 className="btn btn-outline"
                 href="https://www.google.com/maps/search/?api=1&query=Lotus+Grand+Womens+PG+NIK+Avenue+Thoraipakkam+Chennai"
                 target="_blank"
                 rel="noreferrer"
               >
                 Get directions <ArrowUpRight size={15} />
-              </a>
-            </div>
-            <div>
-              <div className="property-photos">
-                <button
+              </motion.a>
+            </motion.div>
+            <motion.div variants={fadeUp}>
+              <motion.div
+                variants={stagger}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                className="property-photos"
+              >
+                <motion.button
+                  variants={fadeUp}
+                  {...cardMotion}
                   onClick={() => setGallery("exterior")}
                   aria-label="View property exterior photo"
                 >
@@ -384,8 +479,13 @@ function Index() {
                   <span>
                     Our property <ArrowUpRight className="inline" size={12} />
                   </span>
-                </button>
-                <button onClick={() => setGallery("street")} aria-label="View neighborhood photo">
+                </motion.button>
+                <motion.button
+                  variants={fadeUp}
+                  {...cardMotion}
+                  onClick={() => setGallery("street")}
+                  aria-label="View neighborhood photo"
+                >
                   <img
                     src={streetImage.url}
                     alt="Uploaded photo of the property's street and neighborhood"
@@ -396,17 +496,17 @@ function Index() {
                   <span>
                     Around the neighborhood <ArrowUpRight className="inline" size={12} />
                   </span>
-                </button>
-              </div>
+                </motion.button>
+              </motion.div>
               <p className="photo-note">Actual property photos supplied by management</p>
-            </div>
-          </div>
-        </section>
-        <section className="section site-container">
-          <div className="section-heading">
+            </motion.div>
+          </motion.div>
+        </motion.section>
+        <motion.section {...reveal} className="section site-container">
+          <motion.div variants={fadeUp} className="section-heading">
             <span className="eyebrow">Good to know</span>
             <h2 className="section-title">A few questions, answered.</h2>
-          </div>
+          </motion.div>
           <div className="faq-wrap">
             {questions.map((q) => (
               <details key={q.title}>
@@ -418,17 +518,21 @@ function Index() {
               </details>
             ))}
           </div>
-        </section>
-        <section className="site-container cta-section">
+        </motion.section>
+        <motion.section {...reveal} className="site-container cta-section">
           <div>
             <span className="eyebrow">Let's find your new home</span>
             <h2 className="mt-3">Your next chapter starts here.</h2>
             <p>Have a question? Want to visit? We'd love to hear from you.</p>
           </div>
-          <button className="btn btn-primary" onClick={() => openBooking()}>
+          <motion.button
+            {...buttonMotion}
+            className="btn btn-primary"
+            onClick={() => openBooking()}
+          >
             Request a booking <ArrowRight size={16} />
-          </button>
-        </section>
+          </motion.button>
+        </motion.section>
       </main>
       <footer className="site-footer">
         <div className="site-container">
@@ -439,27 +543,43 @@ function Index() {
               </a>
               <p className="section-desc">A place to settle in. A place to belong.</p>
             </div>
-            <div className="footer-links">
-              <a href="tel:+919962310770" className="flex items-center gap-2">
+            <motion.div
+              variants={stagger}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="footer-links"
+            >
+              <motion.a
+                variants={fadeUp}
+                {...cardMotion}
+                href="tel:+919962310770"
+                className="contact-block motion-card flex items-center gap-2"
+              >
                 <Phone size={14} /> +91 99623 10770
-              </a>
-              <a
+              </motion.a>
+              <motion.a
+                variants={fadeUp}
+                {...cardMotion}
                 href={createEnquiryUrl({ sharing: "", comfort: "", date: "", name: "" })}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2"
+                className="contact-block motion-card flex items-center gap-2"
               >
                 <MessageCircle size={15} /> WhatsApp
-              </a>
-              <a
+              </motion.a>
+              <motion.a
+                variants={fadeUp}
+                {...cardMotion}
                 href="https://www.instagram.com/womenspg_174/"
                 target="_blank"
                 rel="noreferrer"
+                className="contact-block motion-card"
                 aria-label="Visit our Instagram"
               >
                 <Instagram size={17} />
-              </a>
-            </div>
+              </motion.a>
+            </motion.div>
           </div>
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} Lotus Grand Women's PG. All rights reserved.</span>
@@ -514,14 +634,15 @@ function Index() {
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </label>
             </div>
-            <a
+            <motion.a
+              {...buttonMotion}
               href={createEnquiryUrl({ sharing, comfort, date, name })}
               target="_blank"
               rel="noreferrer"
               className="btn btn-primary modal-call"
             >
               <MessageCircle size={17} /> Send booking enquiry
-            </a>
+            </motion.a>
             <a className="booking-phone" href="tel:+919962310770">
               <Phone size={14} /> Prefer a call? +91 99623 10770
             </a>

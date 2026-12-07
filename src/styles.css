@@ -924,3 +924,78 @@ summary:focus-visible {
   text-align: center;
   margin-top: 17px;
 }
+
+/* Warm, restrained motion surfaces. Transforms are owned by Framer Motion. */
+:root {
+  --navigation-shadow: 0 5px 24px oklch(0.3 0.07 290 / 7%);
+  --card-hover-shadow: 0 14px 32px oklch(0.3 0.07 290 / 10%);
+  --card-rest-shadow: 0 0 0 oklch(0.3 0.07 290 / 0%);
+}
+.site-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--background);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    backdrop-filter 0.3s ease;
+}
+.site-navigation.is-scrolled {
+  background: color-mix(in oklab, var(--background) 88%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--navigation-shadow);
+}
+.headline-line {
+  display: block;
+}
+.btn-primary:hover {
+  transform: none;
+}
+a,
+button {
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.25s ease;
+}
+.desktop-nav .btn-primary:hover {
+  color: var(--primary-foreground);
+}
+.motion-card,
+.property-photos button {
+  box-shadow: var(--card-rest-shadow);
+  transition: box-shadow 0.3s ease;
+}
+.motion-card:hover,
+.property-photos button:hover {
+  box-shadow: var(--card-hover-shadow);
+}
+.amenity,
+.address {
+  border-radius: 12px;
+}
+.contact-block {
+  border-radius: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-navigation,
+  .motion-card,
+  .property-photos button,
+  a,
+  button {
+    transition: none;
+  }
+  .hero [style],
+  main section[style],
+  .motion-card[style],
+  .section-heading[style],
+  .rooms-grid[style],
+  .amenities-grid[style],
+  .location-grid[style],
+  .property-photos[style],
+  .footer-links[style] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
