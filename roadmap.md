@@ -1,9 +1,10 @@
 # Current tasks
-- [x] Add gentle hero entrances, floating photo badge, button interactions and sticky navigation.
-- [x] Add staggered scroll reveals and room, amenity and contact hover motion.
-- [x] Check animations, reduced-motion preferences, mobile layout and booking interactions.
-- [x] Add the Lotus PG / Hostels – Sholinganallur listing with charges, terms and amenities.
-- [x] Add the All PGs / Women's PG / Men's - Boys PG filter above the property cards.
-- [x] Add View Phone No. reveal and Contact Owner enquiry form with the property pre-selected.
-- [x] Add the Lotus Luxury PG – Sholinganallur card with room options, services and house rules.
-- [ ] Replace the illustrative bedroom image with real room photos when the owner supplies them.
+- [ ] Add the 30-second matcher, truthful availability indicators and best-match highlighting.
+- [ ] Add categorized gallery with touch-friendly room hotspots and a daily-routine explorer.
+- [ ] Add branch commute explorer and the ₹1,000 two-friends enquiry offer.
+- [ ] Test matching and offer rules; check desktop, phone and reduced-motion interactions.
+- [ ] Add secure owner sign-in and controls for bed availability and future photo uploads.
+- [ ] Display saved owner counts and photos on the public website; never invent initial counts.
+- [ ] Use Google Maps searches for current commute times.
+- [ ] Replace the illustrative bedroom and fill interior gallery categories with owner's real photos.
+- [ ] Include confirmed veg & non-veg meals in women's PG matches.

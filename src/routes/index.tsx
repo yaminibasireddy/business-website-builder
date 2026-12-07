@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -28,18 +29,49 @@ import {
 import roomImage from "@/assets/lotus-room-illustration.png.asset.json";
 import exteriorImage from "@/assets/lotus-exterior.png.asset.json";
 import streetImage from "@/assets/lotus-neighborhood.png.asset.json";
-import { createEnquiryUrl } from "@/lib/enquiry";
+import { createEnquiryUrl, qualifiesForFriendOffer } from "@/lib/enquiry";
 import { defaultProperty, findProperty, properties, type PropertyListing } from "@/lib/properties";
+import { findBestMatch, type MatchPreferences } from "@/lib/matcher";
+import { availabilityLabel, type BedAvailability } from "@/lib/availability";
+import { lotusQueryOptions, useLotusUpdates } from "@/lib/lotus-query";
+import {
+  PGMatcher,
+  RoomGallery,
+  LotusDay,
+  CommuteExplorer,
+  FriendOffer,
+  galleryCategories,
+  commuteCategories,
+} from "@/components/LotusExperiences";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    filter: typeof search["filter"] === "string" ? search["filter"] : "all",
+    gallery: typeof search["gallery"] === "string" ? search["gallery"] : "Rooms",
+    commute: typeof search["commute"] === "string" ? search["commute"] : "IT Parks",
+    match: typeof search["match"] === "string" ? search["match"] : "",
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(lotusQueryOptions()),
   component: Index,
+  errorComponent: ({ reset }) => (
+    <div className="site-container section">
+      <h1 className="section-title">We couldn’t load the latest property details.</h1>
+      <button className="btn btn-primary" onClick={reset}>
+        Try again
+      </button>
+      <a className="btn btn-outline" href="tel:+919962310770">
+        Call management
+      </a>
+    </div>
+  ),
+  notFoundComponent: () => <p>Property page not found.</p>,
   head: () => ({
     meta: [
       { title: "Lotus PGs in Chennai | Women's PG & Boys' PG" },
       {
         name: "description",
         content:
-          "Browse two Lotus PGs in Chennai: women's accommodation in Thoraipakkam and a boys' / men's PG in Sholinganallur. Shared rooms, homely food and everyday comforts.",
+          "Find your fit across three Lotus PGs in Chennai with a room matcher, availability updates, property photos and owner enquiries.",
       },
       { property: "og:title", content: "Lotus PGs in Chennai | A place to feel at home" },
       {
@@ -50,6 +82,8 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: roomImage.url },
+      { name: "twitter:image", content: roomImage.url },
     ],
     links: [{ rel: "canonical", href: "/" }],
   }),
@@ -124,20 +158,44 @@ const navigation = [
 ];
 
 function Index() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const propertyFilter: PropertyFilter =
+    search.filter === "womens" || search.filter === "boys" ? search.filter : "all";
+  const setPropertyFilter = (filter: PropertyFilter) => {
+    void navigate({ search: (previous) => ({ ...previous, filter }), resetScroll: false });
+  };
+  const photoCategory = galleryCategories.find((item) => item === search.gallery) ?? "Rooms";
+  const commuteCategory = commuteCategories.find((item) => item === search.commute) ?? "IT Parks";
+  const { data: liveData } = useSuspenseQuery(lotusQueryOptions());
+  useLotusUpdates();
+  const [bestMatch, setBestMatch] = useState<ReturnType<typeof findBestMatch>>();
+  const [scrollMatch, setScrollMatch] = useState(0);
   const [ready, setReady] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [propertyFilter, setPropertyFilter] = useState<PropertyFilter>("all");
   const [selectedProperty, setSelectedProperty] = useState<PropertyListing>(defaultProperty);
   const [sharing, setSharing] = useState(defaultProperty.sharingOptions[0] ?? "");
   const [comfort, setComfort] = useState(defaultProperty.comfortOptions[0] ?? "");
   const [date, setDate] = useState("");
   const [name, setName] = useState("");
+  const [withFriend, setWithFriend] = useState(false);
   const [gallery, setGallery] = useState<"exterior" | "street" | null>(null);
   const prefersReducedMotion = useReducedMotion();
   // Match server markup on the first client render; CSS suppresses motion immediately.
   const reducedMotion = ready && prefersReducedMotion === true;
   const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!scrollMatch || propertyFilter !== "all" || !bestMatch) return;
+    document
+      .getElementById(`property-${bestMatch.property.id}`)
+      ?.scrollIntoView({ behavior: prefersReducedMotion ? "instant" : "smooth", block: "start" });
+  }, [scrollMatch, propertyFilter, bestMatch, prefersReducedMotion]);
+  const showMatch = (preferences: MatchPreferences) => {
+    setBestMatch(findBestMatch(preferences));
+    setPropertyFilter("all");
+    setScrollMatch((value) => value + 1);
+  };
   useEffect(() => {
     setReady(true);
     const updateScroll = () => setScrolled(window.scrollY > 20);
@@ -182,6 +240,7 @@ function Index() {
     setSelectedProperty(property);
     setSharing(room ?? property.sharingOptions[0] ?? "");
     setComfort(property.comfortOptions[0] ?? "");
+    setWithFriend(false);
     setBookingOpen(true);
   };
   const selectProperty = (id: string) => {
@@ -309,6 +368,7 @@ function Index() {
             </div>
           </div>
         </section>
+        <PGMatcher reducedMotion={reducedMotion} onMatch={showMatch} />
         <div className="site-container trust-strip">
           <div className="trust-item">
             <ShieldCheck /> Women's-only living
@@ -403,14 +463,28 @@ function Index() {
                 property={property}
                 reducedMotion={reducedMotion}
                 onContact={openBooking}
+                bestMatch={bestMatch?.property.id === property.id}
+                beds={liveData.beds}
               />
             ))}
           </motion.div>
+          {liveData.unavailable && (
+            <p className="price-note">
+              Current availability could not be loaded. Please contact management.
+            </p>
+          )}
           <p className="price-note">
             Starting rents shown where listed. Current rent, deposit and availability are confirmed
             by management before you book.
           </p>
         </motion.section>
+        <FriendOffer
+          reducedMotion={reducedMotion}
+          onEnquire={() => {
+            openBooking("thoraipakkam", "2-sharing");
+            setWithFriend(true);
+          }}
+        />
         <motion.section {...reveal} className="rooms-section section" id="rooms">
           <div className="site-container">
             <motion.div variants={fadeUp} className="section-heading">
@@ -499,7 +573,26 @@ function Index() {
             you enquire.
           </p>
         </motion.section>
+        <RoomGallery
+          reducedMotion={reducedMotion}
+          category={photoCategory}
+          onCategory={(gallery) => {
+            void navigate({ search: (previous) => ({ ...previous, gallery }), resetScroll: false });
+          }}
+          photos={liveData.photos}
+        />
+        <LotusDay reducedMotion={reducedMotion} />
         <motion.section {...reveal} className="location-section section" id="location">
+          <CommuteExplorer
+            reducedMotion={reducedMotion}
+            category={commuteCategory}
+            onCategory={(commute) => {
+              void navigate({
+                search: (previous) => ({ ...previous, commute }),
+                resetScroll: false,
+              });
+            }}
+          />
           <motion.div variants={stagger} className="site-container location-grid">
             <motion.div variants={fadeUp}>
               <span className="eyebrow">A well-connected neighborhood</span>
@@ -661,6 +754,7 @@ function Index() {
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} Lotus Grand Women's PG. All rights reserved.</span>
             <span>Thoraipakkam, Chennai · Please call to confirm visit timings.</span>
+            <Link to="/owner">Owner access</Link>
           </div>
         </div>
       </footer>
@@ -724,6 +818,21 @@ function Index() {
                 Preferred move-in date
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </label>
+              <label className="friend-checkbox">
+                <input
+                  type="checkbox"
+                  checked={withFriend}
+                  onChange={(event) => setWithFriend(event.target.checked)}
+                />{" "}
+                Booking with a friend
+              </label>
+              {withFriend && (
+                <p className="offer-enquiry-note">
+                  {qualifiesForFriendOffer(sharing)
+                    ? "Two friends in Twin or Triple sharing: ask for ₹1,000 off in your quote."
+                    : "The ₹1,000 friend offer applies to Twin or Triple sharing only. Choose an eligible room to include it."}
+                </p>
+              )}
             </div>
             <motion.a
               {...buttonMotion}
@@ -734,6 +843,7 @@ function Index() {
                 name,
                 property: selectedProperty.shortName,
                 phone: selectedProperty.enquiryPhone,
+                withFriend,
               })}
               target="_blank"
               rel="noreferrer"
@@ -788,10 +898,14 @@ function PropertyCard({
   property,
   reducedMotion,
   onContact,
+  bestMatch,
+  beds,
 }: {
   property: PropertyListing;
   reducedMotion: boolean;
   onContact: (id: PropertyListing["id"]) => void;
+  bestMatch: boolean;
+  beds: BedAvailability[];
 }) {
   const [phoneVisible, setPhoneVisible] = useState(false);
   const fadeUp: Variants = {
@@ -813,7 +927,17 @@ function PropertyCard({
   };
 
   return (
-    <motion.article variants={fadeUp} {...cardMotion} className="property-card motion-card">
+    <motion.article
+      id={`property-${property.id}`}
+      variants={fadeUp}
+      {...cardMotion}
+      className={`property-card motion-card${bestMatch ? " is-best-match" : ""}`}
+    >
+      {bestMatch && (
+        <span className="best-match-badge">
+          <Heart size={14} /> Best Match for You
+        </span>
+      )}
       <div className="property-card-head">
         <span className="icon-box">
           {property.category === "womens" ? <Heart size={21} /> : <Users size={21} />}
@@ -859,14 +983,38 @@ function PropertyCard({
       ) : (
         <p className="property-terms-note">{property.termsNote}</p>
       )}
+      <div className="bed-status-list">
+        <span className="property-block-label">Bed availability by sharing</span>
+        {property.sharingOptions.map((option) => {
+          const row = beds.find((bed) => bed.property_id === property.id && bed.sharing === option);
+          return (
+            <div className="bed-status-row" key={option}>
+              <strong>{option}</strong>
+              <span className="bed-status">
+                <BedDouble size={13} />
+                {availabilityLabel(row)}
+              </span>
+              {row?.updated_at && row.beds_left !== null && (
+                <small>
+                  Owner updated{" "}
+                  {new Date(row.updated_at).toISOString().slice(0, 16).replace("T", " ")} UTC
+                </small>
+              )}
+            </div>
+          );
+        })}
+        <p className="property-room-note">
+          Owner-maintained counts, not a reservation. Confirm before booking.
+        </p>
+      </div>
       {property.roomOptions ? (
         <div className="property-rooms">
-          <span className="property-block-label">Rooms available</span>
+          <span className="property-block-label">Supplied room configuration</span>
           <div className="property-room-list">
             {property.roomOptions.map((room) => (
               <div className="property-room" key={room.label}>
                 <span>{room.label}</span>
-                <strong>{room.note}</strong>
+                <strong>{room.note} · supplied listing</strong>
               </div>
             ))}
           </div>

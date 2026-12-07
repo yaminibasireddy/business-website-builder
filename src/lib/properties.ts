@@ -23,6 +23,8 @@ export type PropertyListing = {
   occupancy: string;
   roomType: string;
   food: string;
+  /** Unknown until management confirms the meal policy. */
+  foodPreference?: "veg" | "both";
   /** Confirmed charges and terms. Empty when amounts are not confirmed. */
   charges: PropertyCharge[];
   /** Shown instead of the charges grid when amounts still need confirming. */
@@ -61,7 +63,8 @@ const thoraipakkam: PropertyListing = {
   rentNote: "Indicative · ₹6,500–₹10,000 by room",
   occupancy: "2, 3, 4 & 5 sharing",
   roomType: "AC & non-AC rooms",
-  food: "Homely meals cooked in-house — confirm timings with management.",
+  food: "Homely veg & non-veg meals cooked in-house — confirm timings with management.",
+  foodPreference: "both",
   charges: [],
   termsNote:
     "Security deposit, maintenance and AC electricity charges vary by room. Management confirms the current amounts in writing before you book.",
@@ -94,6 +97,7 @@ const sholinganallur: PropertyListing = {
   occupancy: "Triple sharing · 15 total beds · operating since 2010",
   roomType: "Non-AC rooms",
   food: "In-house cooked meals — breakfast, lunch & dinner on weekdays and weekends. Both veg & non-veg available.",
+  foodPreference: "both",
   charges: [
     { label: "Security deposit", value: "₹3,500" },
     { label: "Maintenance", value: "₹0" },
@@ -120,6 +124,7 @@ const luxurySholinganallur: PropertyListing = {
   occupancy: "Private, twin, triple & quad sharing · 2 rooms each",
   roomType: "AC rooms · attached bathrooms",
   food: "Only veg household. Cooking gas included — confirm meal service with management.",
+  foodPreference: "veg",
   charges: [],
   termsNote:
     "Rent, security deposit and current availability are confirmed by management before you book.",

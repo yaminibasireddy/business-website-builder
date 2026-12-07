@@ -1,0 +1,46 @@
+CREATE TYPE public.app_role AS ENUM ('admin');
+CREATE TABLE public.user_roles (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE, role public.app_role NOT NULL, UNIQUE(user_id, role));
+GRANT SELECT ON public.user_roles TO authenticated;
+GRANT ALL ON public.user_roles TO service_role;
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read own role" ON public.user_roles FOR SELECT TO authenticated USING (user_id = auth.uid());
+CREATE TABLE public.owner_access (email text PRIMARY KEY);
+GRANT ALL ON public.owner_access TO service_role;
+ALTER TABLE public.owner_access ENABLE ROW LEVEL SECURITY;
+CREATE FUNCTION public.has_role(_user_id uuid, _role public.app_role) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$ SELECT EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role=_role) $$;
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated, service_role;
+CREATE FUNCTION public.claim_lotus_owner() RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN
+IF EXISTS (SELECT 1 FROM auth.users u JOIN public.owner_access a ON lower(u.email)=lower(a.email) WHERE u.id=auth.uid() AND u.email_confirmed_at IS NOT NULL) THEN
+INSERT INTO public.user_roles(user_id,role) VALUES(auth.uid(),'admin') ON CONFLICT(user_id,role) DO NOTHING;
+END IF;
+RETURN EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=auth.uid() AND role='admin');
+END $$;
+REVOKE EXECUTE ON FUNCTION public.claim_lotus_owner() FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.claim_lotus_owner() TO authenticated;
+CREATE TABLE public.bed_availability (property_id text NOT NULL CHECK(property_id IN ('thoraipakkam','sholinganallur','luxury-sholinganallur')), sharing text NOT NULL, beds_left integer CHECK(beds_left BETWEEN 0 AND 1000), updated_at timestamptz, PRIMARY KEY(property_id,sharing));
+GRANT SELECT ON public.bed_availability TO anon, authenticated;
+GRANT UPDATE ON public.bed_availability TO authenticated;
+GRANT ALL ON public.bed_availability TO service_role;
+ALTER TABLE public.bed_availability ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public availability" ON public.bed_availability FOR SELECT TO anon, authenticated USING(true);
+CREATE POLICY "Owner availability updates" ON public.bed_availability FOR UPDATE TO authenticated USING(public.has_role(auth.uid(),'admin')) WITH CHECK(public.has_role(auth.uid(),'admin'));
+CREATE FUNCTION public.validate_bed_update() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$ BEGIN
+IF TG_OP='UPDATE' AND (NEW.property_id<>OLD.property_id OR NEW.sharing<>OLD.sharing) THEN RAISE EXCEPTION 'Room identity cannot be changed'; END IF;
+NEW.updated_at=now(); RETURN NEW; END $$;
+CREATE TRIGGER bed_update_time BEFORE UPDATE ON public.bed_availability FOR EACH ROW EXECUTE FUNCTION public.validate_bed_update();
+INSERT INTO public.bed_availability(property_id,sharing) VALUES ('thoraipakkam','2-sharing'),('thoraipakkam','3-sharing'),('thoraipakkam','4-sharing'),('thoraipakkam','5-sharing'),('sholinganallur','Triple sharing'),('luxury-sholinganallur','Private room'),('luxury-sholinganallur','Twin sharing'),('luxury-sholinganallur','Triple sharing'),('luxury-sholinganallur','Quad sharing');
+CREATE TABLE public.gallery_photos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), property_id text NOT NULL CHECK(property_id IN ('thoraipakkam','sholinganallur','luxury-sholinganallur')), category text NOT NULL CHECK(category IN ('Rooms','Dining & Kitchen','Common Areas','Exterior')), caption text NOT NULL CHECK(length(caption) BETWEEN 1 AND 200), storage_path text NOT NULL UNIQUE CHECK(storage_path LIKE 'photos/%'), created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX gallery_category_idx ON public.gallery_photos(category,created_at);
+CREATE INDEX gallery_property_idx ON public.gallery_photos(property_id);
+GRANT SELECT ON public.gallery_photos TO anon, authenticated;
+GRANT INSERT, DELETE ON public.gallery_photos TO authenticated;
+GRANT ALL ON public.gallery_photos TO service_role;
+ALTER TABLE public.gallery_photos ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public gallery" ON public.gallery_photos FOR SELECT TO anon, authenticated USING(true);
+CREATE POLICY "Owner adds gallery" ON public.gallery_photos FOR INSERT TO authenticated WITH CHECK(public.has_role(auth.uid(),'admin'));
+CREATE POLICY "Owner removes gallery" ON public.gallery_photos FOR DELETE TO authenticated USING(public.has_role(auth.uid(),'admin'));
+CREATE POLICY "View published Lotus photos" ON storage.objects FOR SELECT TO anon, authenticated USING(bucket_id='lotus-gallery' AND EXISTS(SELECT 1 FROM public.gallery_photos p WHERE p.storage_path=name));
+CREATE POLICY "Owners manage Lotus photos" ON storage.objects FOR ALL TO authenticated USING(bucket_id='lotus-gallery' AND public.has_role(auth.uid(),'admin')) WITH CHECK(bucket_id='lotus-gallery' AND (storage.foldername(name))[1]='photos' AND public.has_role(auth.uid(),'admin'));
+ALTER PUBLICATION supabase_realtime ADD TABLE public.bed_availability;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.gallery_photos;
