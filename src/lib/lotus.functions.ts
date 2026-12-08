@@ -36,7 +36,7 @@ export const getPublicLotus = createServerFn({ method: "GET" }).handler(async ()
     photos: (photos.data ?? []).flatMap((photo) => {
       const signedUrl = signed?.data?.find((item) => item.path === photo.storage_path)?.signedUrl;
       return signedUrl
-        ? [{ ...photo, url: signedUrl.replace(url, import.meta.env.VITE_SUPABASE_URL) }]
+        ? [{ ...photo, url: signedUrl.replace(url, import.meta.env["VITE_SUPABASE_URL"]) }]
         : [];
     }),
     unavailable: Boolean(beds.error || photos.error || signed?.error),

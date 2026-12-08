@@ -35,3 +35,5 @@ use the editor.
 - Import app media through CDN asset pointers; identify illustrative imagery separately from the supplied real property photos to avoid misrepresenting the accommodation.
 - Use SSR-safe Framer Motion primitives for presentation; keep scroll listeners inside effects, disable spatial/continuous motion for reduced-motion visitors, and let Motion own transforms while CSS owns semantic hover shadows.
 - Keep every property's details in the client-safe `src/lib/properties.ts` and render listings and enquiry paths from it, so a change to a price, charge or contact reaches every surface at once; assert those values in `src/test/properties.test.ts`.
+
+- Pass all validated landing-page search keys on links to `/`, so navigation stays type-safe as URL-backed filters evolve.
